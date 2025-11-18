@@ -1,0 +1,42 @@
+version: "3.9"
+
+services:
+  db:
+    image: postgres:16
+    container_name: formotex_db
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: formotexdb
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    networks:
+      - formotex_network
+
+  api:
+    build: .
+    container_name: formotex_api
+    restart: always
+    depends_on:
+      - db
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/formotexdb
+      JWT_SECRET: supersecreto123
+      JWT_EXPIRES_IN: 1h
+      NODE_ENV: development
+      PORT: 4000
+    ports:
+      - "4000:4000"
+    networks:
+      - formotex_network
+    command: ["pnpm", "dev"]  # o "start" según tu script
+
+volumes:
+  postgres_data:
+
+networks:
+  formotex_network:
+    driver: bridge
