@@ -6,21 +6,21 @@
 
 # Índice
 
-* 🔧 Requisitos
-* ⚙️ Instalación & ejecución
-* 🧩 Variables de entorno (`.env`)
-* 🧪 Cómo probar (auth)
-* 🧭 Estructura de carpetas
-* 🛠️ Justificación técnica (decisiones)
+- 🔧 Requisitos
+- ⚙️ Instalación & ejecución
+- 🧩 Variables de entorno (`.env`)
+- 🧪 Cómo probar (auth)
+- 🧭 Estructura de carpetas
+- 🛠️ Justificación técnica (decisiones)
 
 ---
 
 # 🔧 Requisitos
 
-* Node.js 18+
-* pnpm
-* PostgreSQL (local o en un contenedor Docker)
-* `pnpm` global (o usar `npx pnpm`)
+- Node.js 18+
+- pnpm
+- PostgreSQL (local o en un contenedor Docker)
+- `pnpm` global (o usar `npx pnpm`)
 
 ---
 
@@ -58,6 +58,17 @@ pnpm prisma db seed
 ```bash
 pnpm run dev   # usa tsx watch src/server.ts
 ```
+
+7. O podes levantar el backend en producción (con Docker):
+   desde la carpeta raíz:
+
+```bash
+docker-compose up -d
+```
+
+8. Revisa el backend en el navegador:
+   http://localhost:3000/health
+   para ver si todo funciona bien.
 
 ---
 
@@ -104,7 +115,7 @@ Respuesta esperada:
 ```json
 {
   "token": "<JWT>",
-  "user": { "id":"...", "email":"...", "name":"...", "role":"ADMIN" }
+  "user": { "id": "...", "email": "...", "name": "...", "role": "ADMIN" }
 }
 ```
 
@@ -120,19 +131,23 @@ Authorization: Bearer <JWT_DEL_ADMIN>
 Body JSON:
 
 ```json
-{ "name":"Nuevo", "email":"nuevo@test.com", "password":"123456", "role":"USER" }
+{
+  "name": "Nuevo",
+  "email": "nuevo@test.com",
+  "password": "123456",
+  "role": "USER"
+}
 ```
-
 
 ## 3) Inspeccionar DB
 
-* Usá **Prisma Studio**:
+- Usá **Prisma Studio**:
 
 ```bash
 pnpm prisma studio
 ```
 
-* O consultá con `psql` / PgAdmin.
+- O consultá con `psql` / PgAdmin.
 
 ---
 
@@ -177,41 +192,41 @@ Separar responsabilidades y facilitar pruebas, mantenimiento y extensibilidad. A
 
 ### 📁 Organización de carpetas
 
-* **controllers**: reciben req/res y delegan a services.
-* **services**: lógica de negocio y reglas (SRP).
-* **repositories**: abstracción de persistencia (Repository pattern). Permiten cambiar Prisma por otra implementación en el futuro (DIP).
-* **middlewares**: auth, roles, validaciones (Chain of Responsibility).
-* **lib/prisma.ts**: singleton para evitar múltiples clientes Prisma.
+- **controllers**: reciben req/res y delegan a services.
+- **services**: lógica de negocio y reglas (SRP).
+- **repositories**: abstracción de persistencia (Repository pattern). Permiten cambiar Prisma por otra implementación en el futuro (DIP).
+- **middlewares**: auth, roles, validaciones (Chain of Responsibility).
+- **lib/prisma.ts**: singleton para evitar múltiples clientes Prisma.
 
 ### 🔗 Relaciones entre entidades (visión actual)
 
-* **User**:
+- **User**:
 
-  * `id, name, email, password(hashed), role, createdAt, updatedAt`
-  * Rol: `ADMIN | USER` (control de permisos).
+  - `id, name, email, password(hashed), role, createdAt, updatedAt`
+  - Rol: `ADMIN | USER` (control de permisos).
 
 ### 🧾 Propiedades relevantes (User)
 
-* `email` con `@unique` (unicidad -> evita duplicados, se valida también en service).
-* `password` **hashed** con `bcryptjs` (nunca almacenar plain text).
-* `role` para autorización basada en roles.
+- `email` con `@unique` (unicidad -> evita duplicados, se valida también en service).
+- `password` **hashed** con `bcryptjs` (nunca almacenar plain text).
+- `role` para autorización basada en roles.
 
 ### 🧰 Librerías & motivos
 
-* **Express**: framework web simple y extendible.
-* **Prisma**: ORM moderno, migraciones y buen developer experience.
-* **Postgres**: DB relacional estable y probada.
-* **bcryptjs**: hashing de contraseñas.
-* **jsonwebtoken**: JWT para autenticación stateless.
-* **express-validator**: validaciones de request.
-* **tsx** + **pnpm**: desarrollo rápido y ligero.
+- **Express**: framework web simple y extendible.
+- **Prisma**: ORM moderno, migraciones y buen developer experience.
+- **Postgres**: DB relacional estable y probada.
+- **bcryptjs**: hashing de contraseñas.
+- **jsonwebtoken**: JWT para autenticación stateless.
+- **express-validator**: validaciones de request.
+- **tsx** + **pnpm**: desarrollo rápido y ligero.
 
 ### 🔁 Patrones aplicados
 
-* **Repository**: para desacoplar persistencia.
-* **Service Layer**: lógica de negocio en services.
-* **Middleware Chain**: auth/role/validation.
-* **Singleton**: `PrismaClient` en `lib/prisma.ts`.
-* **DTO/Validators**: entrada estricta y clara.
+- **Repository**: para desacoplar persistencia.
+- **Service Layer**: lógica de negocio en services.
+- **Middleware Chain**: auth/role/validation.
+- **Singleton**: `PrismaClient` en `lib/prisma.ts`.
+- **DTO/Validators**: entrada estricta y clara.
 
 ---
